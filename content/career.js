@@ -88,9 +88,9 @@ const VIDEO_QS = [
  {k:'judge',q:'You find an error in a report that went to a regulator last week. What do you do?',t:'risk',look:'Tell your manager at once, size the impact, correct it formally, then fix the process.'},
 ];
 const LIVE_KINDS = [
- {id:'prob',name:'Probability and brainteasers',lessons:['counting','bayes','ev','linearity','markov','walks','distributions','clt']},
- {id:'risk',name:'Risk and statistics',lessons:['var','backtestvar','credit','modelrisk','variance','estimation','testing','regression','timeseries']},
- {id:'opt',name:'Options and markets',lessons:['markets','options','binomial','blackscholes','greeks','betting','marketmaking']},
+ {id:'prob',name:'Probability and brainteasers',lessons:['counting','bayes','ev','linearity','markov','walks','distributions','clt','reasoning','events','counting2','symmetry','geomprob','orderstats','condexp','poissonproc','stopping','stationary']},
+ {id:'risk',name:'Risk and statistics',lessons:['var','backtestvar','credit','modelrisk','variance','estimation','testing','regression','timeseries','mle','covmat','arma','garch','logistic','varmethods','tails','liquidity','merton','capital']},
+ {id:'opt',name:'Options and markets',lessons:['markets','options','binomial','blackscholes','greeks','betting','marketmaking','bonds','curve','forwards','swaps','portfolio','spreads','riskneutral','volsmile','gammapnl','exotics','orderbook','auctions']},
  {id:'code',name:'Coding in a shared pad',code:true},
 ];
 const CASES = [

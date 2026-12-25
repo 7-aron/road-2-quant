@@ -72,3 +72,4 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 .btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.dark:hover{color:var(--bg)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}.syl .ok>a::before,.side .ok>a::before{content:none}.top nav a i{font-style:normal}.skills i{background-image:linear-gradient(var(--ink),var(--ink))}.skills i::after{background:var(--brick);border-radius:2px}
 .side .parts li{flex:none}@media(max-width:860px){.aside h3,.aside ul{display:none}}
+@media(min-width:1001px){.side>div{display:flex;flex-direction:column}.side>div>*{flex:none}.side .others{flex:0 1 auto;min-height:150px;overflow-y:auto}}

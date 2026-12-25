@@ -1,6 +1,6 @@
 /* Loads the course content outside the browser and writes it as JSON for the checks. */
 const fs = require('fs'), vm = require('vm'), path = require('path'), root = path.join(__dirname, '..');
 const ctx = {document: {querySelector: () => null, querySelectorAll: () => []}, localStorage: {getItem: () => null, setItem() {}}, window: {}, console, setTimeout, clearTimeout, dispatchEvent() {}}; vm.createContext(ctx);
-const src = ['js/core.js', ...[1, 2, 3, 4, 5].map(i => `content/lessons-${i}.js`), 'content/problems.js', 'content/code.js', 'content/career.js', 'js/visuals.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const src = ['js/core.js', ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => `content/lessons-${i}.js`), 'content/problems.js', 'content/problems-2.js', 'content/code.js', 'content/career.js', 'js/visuals.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 vm.runInContext(src + '\n;globalThis.OUT={LESSONS,PROBLEMS,CODE,SQL_SETUP,ESTIMATES,PROJECTS,TRACKS,vis:LESSONS.flatMap(l=>l.steps.map((s,i)=>[l.id,i,s.vis,s.vis?Vis.draw(s.vis,600).length:-1,/NaN|undefined/.test(Vis.draw(s.vis,600))])),marks:[isRight({type:"num",v:.75,tol:.001},"3/4"),isRight({type:"num",v:25,tol:1e-6},"25%"),isRight({type:"num",v:.25,tol:.001},"25%"),isRight({type:"num",v:1200,tol:1e-6},"£1,200"),isRight({type:"num",v:-2,tol:1e-6},"−2%"),isRight({type:"num",v:5,tol:1e-6},"abc")]}', ctx);
 process.stdout.write(JSON.stringify(ctx.OUT));

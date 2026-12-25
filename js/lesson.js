@@ -72,7 +72,7 @@ function lessonView(id) {
     <section class="band alt" id="check"><h2>Quick check</h2><p>Get all ${l.checks.length} right to finish the lesson. You can retry.</p><div class="stack3" id="checks"></div><div id="done"></div></section>
     ${codes.length ? `<section class="band" id="codes"><h2>Write the code</h2><div class="cards">${codes.map(codeTile).join('')}</div></section>` : ''}
     ${probs.length ? `<section class="band alt" id="practise"><h2>Practise</h2><p>Original interview-style problems on this topic.</p><div class="stack3" id="probs"></div></section>` : ''}</div></div>`;
-  $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.go).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }); $('.others .cur')?.scrollIntoView({block: 'nearest'}); scrollTo(0, 0);
+  $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.go).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }); { const o = $('.others'), c = $('.others .cur'); if (c) o.scrollTop += c.getBoundingClientRect().top - o.getBoundingClientRect().top - o.clientHeight / 2; } scrollTo(0, 0);
   player(l, $('#player'), () => $('#check').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
   const right = new Set(), box = $('#checks');
   const fin = () => { $('#done').innerHTML = `<div class="donebar"><strong>Lesson complete.</strong> ${nx ? `<a class="btn" href="#lesson-${nx.id}">Next: ${esc(nx.title)}</a>` : '<a class="btn" href="#path">Back to the path</a>'}</div>`; };

@@ -122,9 +122,11 @@ for l in D['LESSONS']:
 isprime = lambda n: n > 1 and all(n % k for k in range(2, isqrt(n) + 1))
 grow = lambda f: .6 * log(1 + f) + .4 * log(1 - f)
 Q = {'four rolls': (1 - (5/6)**4, .518), 'fraud': (.018/.116, .155), 'die coupons': (sum(6/k for k in range(1, 7)), 14.7), 'P(>=6 breaches)': (1 - binom.cdf(5, 250, .01), .041), 'zero breaches 5y': (.99**1250 * 100, .0003), 'ruin .49 10/20': (ruin(10, 20, .49)[0], .40), 'ruin .49 100/200': (1/(1+(.51/.49)**100), .018), 'reroll3': (reroll(3), 4.67), 'ES97.5': (norm.pdf(norm.ppf(.975))/.025, 2.34), '5 sigma years': (1/norm.cdf(-5)/252, 14000), 'coin 9 of 10': (11/1024*100, 1.07), 'survive5': (.97**5, .859), 'HH': (pattern('HH'), 6), 'half kelly': (grow(.1)/grow(.2), .75), 'amber chance': (1 - binom.cdf(4, 250, .01), .11), '20 tests': (1-.95**20, .64), 'atm': (bs(100,100,.25,0,.2), 4), 'bond100': (sum(5/1.05**t for t in range(1,11)) + 100/1.05**10, 100)}
+for k, (g, w) in Q2.items():
+    if abs(g - w) > .012 * abs(w) + 1e-9: print('TEXT', k, g, w); bad += 1
 for k, (g, w) in Q.items():
     if abs(g - w) > .03 * abs(w) + 1e-9 and k != 'zero breaches 5y' or k == 'zero breaches 5y' and abs(g - w) > 6e-5: print('TEXT', k, g, w); bad += 1
 E = [604800, 2**20, sum(map(isprime, range(1000))), comb(52, 5), None, None, None, 525600, factorial(8), 1000 * 1.07**30, sum(100 // 5**k for k in (1, 2)), None, sum(k * k for k in range(1, 9)), sqrt(250), 125250, 42, 273, sqrt(5000), 40, next(n for n in range(1, 99) if 1 - prod((365 - i) / 365 for i in range(n)) > .5)]
 for (q, v), g in zip(D['ESTIMATES'], E):
     if g is not None and abs(g - v) > max(.5, .005 * v) - (0 if v > 20 else .4): print('ESTIMATE', q, v, g); bad += 1
-print(f'{seen} course answers recomputed, {len(Q)} figures in the text, {bad} problems'); sys.exit(bad > 0)
+print(f'{seen} course answers recomputed, {len(Q) + len(Q2)} figures in the text, {bad} problems'); sys.exit(bad > 0)
