@@ -45,14 +45,14 @@ function newItems(n) {
   const more = PROBLEMS.filter(p => !S.items[p.id] && p.tier === 1 && L[p.lesson].unit === 1 && !open.includes(p));
   return shuffle(open).sort((a, b) => v(a) - v(b)).concat(more).slice(0, n);
 }
-function trainView() {
-  const due = dueItems(), done = today().train, main = $('#main');
-  main.innerHTML = `<section class="band"><h1>Daily trainer</h1><p class="lead">About 15 minutes. A sprint, the questions you're about to forget, and something new.</p>
-   <div class="trainrow"><div class="big black"><h2>${done ? 'Done for today' : 'Today\'s session'}</h2><p>2-minute sprint, ${due.length ? plural(Math.min(4, due.length), 'review') : 'no reviews due'}, 2 sequences and 3 new problems.</p><button class="btn" id="go">${done ? 'Do another' : 'Start'}</button></div>
-   <dl class="facts"><div><dt>Days in a row</dt><dd>${streak()}</dd></div><div><dt>Reviews due</dt><dd>${due.length}</dd></div><div><dt>Best sprint</dt><dd>${S.best.sprint?.v || 0}<small> right a minute</small></dd></div></dl></div>
-   <h2>Or pick one drill</h2><div class="cards"><button class="tile" data-d="sprint"><b>Arithmetic sprint</b><span>2 minutes, typed answers. Gets harder as you do.</span></button><button class="tile" data-d="seq"><b>Number sequences</b><span>10 sequences with the rule explained.</span></button><a class="tile" href="#problems"><b>Problem bank</b><span>${PROBLEMS.length} original problems with hints and solutions.</span></a><a class="tile" href="#iv-test"><b>Full mock test</b><span>80 questions in 8 minutes, marks off for mistakes.</span></a></div>
-   <div id="run"></div></section>`;
-  $('#go').onclick = daily; $$('[data-d]').forEach(b => b.onclick = () => { tidy(); const r = $('#run'); r.scrollIntoView(); b.dataset.d === 'sprint' ? sprint(r, 120, x => { r.innerHTML = sprintDone(x); }) : seqDrill(r, 10, () => {}); });
+function trainView(jump) {
+  const due = dueItems(), done = today().train;
+  $('#main').innerHTML = `<section class="band"><h1>Practice</h1>
+   <div class="modes"><button class="mode u1" id="go">${icon('clock', 28)}<b>${done ? 'Daily trainer: done today' : 'Daily trainer'}</b><span>About 15 minutes: a sprint, ${due.length ? plural(due.length, 'question') + ' you\'re about to forget' : 'number sequences'} and something new.</span></button><a class="mode u2" href="#cards">${icon('cards', 28)}<b>Flashcards</b><span>Quick recall from lessons you've finished.</span></a><a class="mode u3" href="#build">${icon('q', 28)}<b>Build a test</b><span>Choose the topics, level and length.</span></a><a class="mode u4" href="#iv-test">${icon('flag', 28)}<b>Mock online test</b><span>80 sums in 8 minutes, marks off for mistakes.</span></a></div>
+   <div class="row"><span><b>Short drills:</b></span><button class="btn line" data-d="sprint">2-minute sprint</button><button class="btn line" data-d="seq">10 number sequences</button><span class="note">Best sprint: ${S.best.sprint?.v || 0} right a minute. ${plural(streak(), 'day')} in a row.</span></div><div id="run"></div></section>
+   <section class="band" id="bank" style="padding-top:0"></section>`;
+  $('#go').onclick = daily; $$('[data-d]').forEach(b => b.onclick = () => { tidy(); const r = $('#run'); r.scrollIntoView({block: 'center'}); b.dataset.d === 'sprint' ? sprint(r, 120, x => { r.innerHTML = sprintDone(x); }) : seqDrill(r, 10, () => {}); });
+  bankView($('#bank')); if (jump) $('#bank').scrollIntoView();
 }
 const sprintDone = x => `<div class="donebar"><strong>${x.right} right, ${x.wrong} wrong.</strong> <span>${x.perMin.toFixed(1)} right a minute. The reported 80-in-8 test needs 10 a minute.</span></div>`;
 function seqDrill(host, n, onEnd) {
@@ -72,16 +72,47 @@ function daily() {
 }
 
 /* ---------- problem bank ---------- */
-let bank = {skill: '', tier: '', show: 'all', q: ''};
-function problemsView() {
-  const ks = [...new Set(PROBLEMS.map(skillOf))];
-  $('#main').innerHTML = `<section class="band"><h1>Problem bank</h1><p class="lead">${PROBLEMS.length} original problems in the style of quant interviews. Try each one on paper first.</p>
-   <form class="filters" onsubmit="return false"><label>Topic <select id="fs"><option value="">All</option>${ks.map(k => `<option value="${k}">${SKILLS[k]}</option>`).join('')}</select></label><label>Level <select id="ft"><option value="">All</option><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Advanced</option></select></label><label>Show <select id="fw"><option value="all">All</option><option value="new">Not tried</option><option value="miss">Got wrong</option></select></label><label>Search <input id="fq" type="search"></label></form><p id="cnt" class="note"></p><div class="plist" id="pl"></div></section>`;
-  $('#fs').value = bank.skill; $('#ft').value = bank.tier; $('#fw').value = bank.show; $('#fq').value = bank.q;
-  const draw = () => { bank = {skill: $('#fs').value, tier: $('#ft').value, show: $('#fw').value, q: $('#fq').value}; const r = PROBLEMS.filter(p => (!bank.skill || skillOf(p) === bank.skill) && (!bank.tier || p.tier === +bank.tier) && (bank.show === 'all' || (bank.show === 'new' ? !S.items[p.id] : S.items[p.id]?.last === 0)) && (p.title + p.q).toLowerCase().includes(bank.q.toLowerCase()));
-    $('#cnt').textContent = plural(r.length, 'problem'); $('#pl').innerHTML = r.map(p => { const o = S.items[p.id]; return `<details data-id="${p.id}"><summary><span class="st ${o ? (o.last ? 'ok' : 'no') : ''}">${o ? (o.last ? 'Solved' : 'Missed') : 'New'}</span><b>${esc(p.title)}</b><span class="tier t${p.tier}">${TIER[p.tier]}</span><span class="tp">${esc(L[p.lesson].title)}</span></summary></details>`; }).join('') || '<p>Nothing matches. Try fewer filters.</p>';
+let bank = {skills: [], tier: '', show: 'all', q: '', n: 12};
+const problemsView = () => trainView(true);
+const topicList = (on, count = true) => { const ks = [...new Set(LESSONS.filter(l => PROBLEMS.some(p => p.lesson === l.id)).map(l => l.skill))]; return `<ul class="topics">${ks.map(k => `<li><label><input type="checkbox" value="${k}" ${on.includes(k) ? 'checked' : ''}><span>${SKILLS[k]}</span>${count ? `<small>${PROBLEMS.filter(p => skillOf(p) === k).length}</small>` : ''}</label></li>`).join('')}</ul>`; };
+const levels = (v, all = true) => `<div class="segs" role="group" aria-label="Level">${[['', 'All'], ['1', TIER[1]], ['2', TIER[2]], ['3', TIER[3]]].slice(all ? 0 : 1).map(([k, t]) => `<button type="button" data-l="${k}" aria-pressed="${k === v}">${t}</button>`).join('')}</div>`;
+function bankView(host) {
+  host.innerHTML = `<div class="bank"><div><h2>Topics</h2>${topicList(bank.skills)}</div><div><div class="head"><h2>Problems <small id="cnt"></small></h2>${levels(bank.tier)}</div><p class="note">Original problems in the style of quant interviews. Try each one on paper first.</p><form class="filters" onsubmit="return false"><label>Show <select id="fw"><option value="all">All</option><option value="new">Not tried</option><option value="miss">Got wrong</option></select></label><label>Contains <input id="fq" type="search"></label></form><div class="plist" id="pl"></div><div class="row"><button class="btn line" id="more">Show more</button></div><div class="offer"><p><b>Turn these into a test.</b> No hints, marked at the end.</p><button class="btn" id="mkt">Start a test</button></div></div></div>`;
+  $('#fw').value = bank.show; $('#fq').value = bank.q; let r = [];
+  const draw = () => { r = PROBLEMS.filter(p => (!bank.skills.length || bank.skills.includes(skillOf(p))) && (!bank.tier || p.tier === +bank.tier) && (bank.show === 'all' || (bank.show === 'new' ? !S.items[p.id] : S.items[p.id]?.last === 0)) && (p.title + p.q).toLowerCase().includes(bank.q.toLowerCase()));
+    $('#cnt').textContent = r.length; $('#more').hidden = r.length <= bank.n; $('.offer', host).hidden = r.length < 3; $('#pl').innerHTML = r.slice(0, bank.n).map(p => { const o = S.items[p.id]; return `<details data-id="${p.id}"><summary><span class="st ${o ? (o.last ? 'ok' : 'no') : ''}">${o ? (o.last ? 'Solved' : 'Missed') : 'New'}</span><b>${esc(p.title)}</b><span class="tier t${p.tier}">${TIER[p.tier]}</span><span class="tp">${esc(L[p.lesson].title)}</span></summary></details>`; }).join('') || '<p>Nothing matches. Try fewer filters.</p>';
     $$('#pl details').forEach(d => d.ontoggle = () => { if (d.open && !d.dataset.in) { d.dataset.in = 1; d.append(questionCard(P[d.dataset.id], {head: false})); } }); };
-  $$('.filters select').forEach(s => s.onchange = draw); $('#fq').oninput = draw; draw();
+  const set = o => { bank = {...bank, n: 12, ...o}; draw(); };
+  $$('.topics input', host).forEach(c => c.onchange = () => set({skills: $$('.topics input:checked', host).map(x => x.value)})); $$('[data-l]', host).forEach(b => b.onclick = () => { $$('[data-l]', host).forEach(x => x.setAttribute('aria-pressed', x === b)); set({tier: b.dataset.l}); });
+  $('#fw').onchange = e => set({show: e.target.value}); $('#fq').oninput = e => set({q: e.target.value}); $('#more').onclick = () => { bank.n += 24; draw(); }; $('#mkt').onclick = () => runTest(shuffle(r).slice(0, 10)); draw();
+}
+
+/* ---------- a test you build yourself ---------- */
+function buildView() {
+  let lv = '2', n = 10; $('#main').innerHTML = `<section class="band"><p class="crumb"><a href="#train">Practice</a></p><h1>Build a test</h1><p class="lead">No hints and one try each. Everything you miss goes into your daily reviews.</p><div class="bank"><div><h2>Topics</h2><p class="note">Leave them all clear for a mix.</p>${topicList([], false)}</div><div><h2>Level</h2>${levels(lv, false)}<h2>Length</h2><div class="segs" role="group" aria-label="Length" id="len">${[5, 10, 20].map(x => `<button type="button" data-n="${x}" aria-pressed="${x === n}">${x} questions</button>`).join('')}</div><div class="offer"><p id="sum" role="status"></p><button class="btn" id="go">Start the test</button></div></div></div></section>`;
+  const pool = () => { const k = $$('.topics input:checked').map(x => x.value); return PROBLEMS.filter(p => p.tier === +lv && (!k.length || k.includes(skillOf(p)))); }, say = () => { const c = Math.min(n, pool().length); $('#sum').textContent = c ? `${plural(c, 'question')}, ${c * 2.5 % 1 ? (c * 2.5).toFixed(1) : c * 2.5} minutes.` : 'No problems match. Pick another level or more topics.'; $('#go').disabled = !c; };
+  const press = (sel, f) => $$(sel).forEach(b => b.onclick = () => { $$(sel).forEach(x => x.setAttribute('aria-pressed', x === b)); f(b); say(); }); press('[data-l]', b => lv = b.dataset.l); press('[data-n]', b => n = +b.dataset.n); $$('.topics input').forEach(c => c.onchange = say); say(); $('#go').onclick = () => runTest(shuffle(pool()).slice(0, n));
+}
+function runTest(qs) {
+  tidy(); $('#main').innerHTML = '<section class="band"><p class="crumb"><a href="#train">Practice</a></p><h1>Your test</h1><div id="run"></div></section>'; scrollTo(0, 0);
+  quiz($('#run'), qs, qs.length * 150, (ok, miss) => `<strong>${ok} of ${qs.length}.</strong> <span>${ok === qs.length ? 'Every one right.' : 'What you missed is in your daily reviews.'}</span> <button class="btn" onclick="route()">Back</button></div>${miss.length ? '<h2>Look at these again</h2><ul class="res">' + miss.map(p => `<li><a href="#problem-${p.id}">${icon('q')}<span>${esc(p.title)}</span><small>${esc(L[p.lesson].title)}</small></a></li>`).join('') + '</ul>' : ''}<div>`);
+}
+
+/* ---------- flashcards from finished lessons. You mark yourself, so they never move your skill levels. ---------- */
+function cardsView() {
+  const ids = LESSONS.filter(l => lessonDone(l.id)).map(l => l.id), from = ids.length ? ids : LESSONS.slice(0, 3).map(l => l.id), when = c => S.ticks['fc' + c.id]?.t || 0, deck = shuffle(from.flatMap(i => L[i].checks)).sort((a, b) => when(a) - when(b)).slice(0, 10); let k = 0, knew = 0, todo = deck.length;
+  $('#main').innerHTML = `<section class="band"><p class="crumb"><a href="#train">Practice</a></p><h1>Flashcards</h1><p class="lead">${ids.length ? 'Answer in your head or out loud, then turn the card over.' : 'You haven\'t finished a lesson yet, so these come from the first three.'}</p><div class="prog" style="max-width:760px"><i></i></div><div id="run"></div></section>`; const run = $('#run');
+  const show = () => { $('.prog i').style.width = 100 * k / todo + '%'; const c = deck[k];
+    if (!c) { const d = today(); d.cards = (d.cards || 0) + 1; d.q++; save(); run.innerHTML = `<div class="donebar" style="max-width:760px"><strong>Finished.</strong> <span>You knew ${knew} of ${todo} first time.</span> <button class="btn" id="ag">Another ten</button></div>`; $('#ag').onclick = cardsView; return; }
+    run.innerHTML = `<article class="fcard u${L[c.lesson].unit}"><small class="tag">${esc(L[c.lesson].title)}</small>${mdo(c.q)}<div class="fa" hidden><p><b>${mdi(answerText(c.a))}</b></p>${mdo(c.ex)}</div></article><div class="row"><button class="btn" id="fl">Turn over</button></div>`;
+    $('#fl').onclick = () => { $('.fa', run).hidden = false; $('.row', run).innerHTML = '<button class="btn" id="yes">I knew it</button><button class="btn line" id="no">Not yet</button>'; const go = y => { if (k < todo && y) knew++; if (y) S.ticks['fc' + c.id] = {v: 1, t: now()}; else if (k < todo) deck.push(c); k++; save(); show(); }; $('#yes').onclick = () => go(true); $('#no').onclick = () => go(false); $('#yes').focus({preventScroll: true}); }; }; show();
+}
+
+/* Questions one at a time against a clock, one try each. done(right, missed) returns the closing message. */
+function quiz(run, qs, secs, done) {
+  let k = 0, ok = 0, over = false; const miss = []; run.innerHTML = '<div class="meter"><span class="clock"></span><span class="count"></span></div><div class="slot"></div>'; const c = countdown(secs, $('.clock', run), () => end());
+  const nx = () => { if (over) return; if (k >= qs.length) return end(); const it = qs[k]; $('.count', run).textContent = `Question ${k + 1} of ${qs.length}`; const s = $('.slot', run); s.innerHTML = ''; s.append(questionCard(it, {hints: false, tutor: false, onDone: r => { if (r) ok++; else if (PROBLEMS.includes(it)) miss.push(it); k++; const b = document.createElement('button'); b.className = 'btn'; b.textContent = k >= qs.length ? 'Finish' : 'Next'; b.onclick = nx; $('.fb', s).append(b); }})); };
+  const end = () => { if (over) return; over = true; c.stop(); run.innerHTML = '<div class="donebar">' + done(ok, miss) + '</div>'; }; nx();
 }
 
 /* ---------- unit checkpoint: 10 questions, no hints, 25 minutes, 70% to pass ---------- */
@@ -89,9 +120,7 @@ const passed = u => !!S.ticks['cp' + u]?.v;
 function checkpointView(u) {
   const les = coreLessons(u).map(l => l.id), pool = shuffle(PROBLEMS.filter(p => les.includes(p.lesson))), ch = shuffle(les.flatMap(id => L[id].checks)), qs = shuffle([...pool.slice(0, 7), ...ch].slice(0, 10)), main = $('#main');
   main.innerHTML = `<section class="band"><p class="crumb"><a href="#path">Path</a></p><h1>Checkpoint: ${esc(UNITS[u - 1].title)}</h1><p class="lead">${qs.length} mixed questions, 25 minutes, one try each and no hints. You need 70% to pass. Use pen and paper, not a calculator.</p><button class="btn" id="go">Start the clock</button><div id="run"></div></section>`;
-  $('#go').onclick = () => { $('#go').remove(); const run = $('#run'); let k = 0, ok = 0, over = false; run.innerHTML = '<div class="meter"><span class="clock"></span><span class="count"></span></div><div class="slot"></div>'; const c = countdown(1500, $('.clock', run), () => end());
-    const nx = () => { if (over) return; if (k >= qs.length) return end(); $('.count', run).textContent = `Question ${k + 1} of ${qs.length}`; const s = $('.slot', run); s.innerHTML = ''; s.append(questionCard(qs[k], {hints: false, tutor: false, onDone: r => { if (r) ok++; k++; const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Next'; b.onclick = nx; $('.fb', s).append(b); }})); };
-    const end = () => { if (over) return; over = true; c.stop(); const pass = ok / qs.length >= .7; if (pass) tick('cp' + u, 1); run.innerHTML = `<div class="donebar"><strong>${ok} of ${qs.length}. ${pass ? 'Passed.' : 'Not yet.'}</strong> <span>${pass ? 'Unit complete once your lessons are done.' : 'Look back at what you missed. Those questions are now in your daily reviews.'}</span> <a class="btn" href="#path">Back to the path</a></div>`; }; nx(); };
+  $('#go').onclick = () => { $('#go').remove(); quiz($('#run'), qs, 1500, ok => { const pass = ok / qs.length >= .7; if (pass) tick('cp' + u, 1); return `<strong>${ok} of ${qs.length}. ${pass ? 'Passed.' : 'Not yet.'}</strong> <span>${pass ? 'Unit complete once your lessons are done.' : 'Look back at what you missed. Those questions are now in your daily reviews.'}</span> <a class="btn" href="#path">Back to the path</a>`; }); };
 }
 
 /* ---------- mock online test, in the format candidates report for Optiver ---------- */

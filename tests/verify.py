@@ -104,6 +104,7 @@ Ck = {
  'games?0': optimize.linprog([0, -1], A_ub=[[-3.5, 1], [2.5, 1]], b_ub=[-1.5, 1], bounds=[(0, 1), (None, None)]).x[1], 'games?1': 80, 'signals?0': sharpe(.05, 1), 'signals?1': 2, 'signals?2': .05 * 20,
  'onlinetests?0': 42, 'onlinetests?1': 22 - 3, 'onlinetests?2': 0, 'videointerview?0': 65, 'liveproblems?0': abs((9.5 * 30) - 180),
 }
+exec(open(os.path.join(here, 'checks2.py')).read())
 bad = 0; seen = 0
 def chk(id, a, got):
     global bad, seen; seen += 1

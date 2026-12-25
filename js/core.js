@@ -44,7 +44,7 @@ const mdi = t => md(own(t)).replace(/^<p>([\s\S]*)<\/p>$/, '$1');   // course te
 const mdo = t => md(own(t));
 
 /* ---------- content ----------
-   Lesson:  # id | skill | unit | title | minutes | tracks      then  why:, steps, worked:, trap:, ? checks, link:
+   Lesson:  # id | skill | unit | title | minutes | tracks | after (optional: the lesson it follows)      then  why:, steps, worked:, trap:, ? checks, link:
    Step:    [visual spec]  board lines  >> narration
    Check:   ? question || = number ~tolerance || explanation     or  || option ;; *right option ;; option || explanation
    Problem: ## id | lesson | tier | title   then text, = answer, - hints, > solution */
@@ -57,7 +57,7 @@ function parseAns(s) {
 function addLessons(src) {
   for (const block of src.split(/\n(?=# \S+ \|)/)) {
     const lines = block.trim().split('\n'); if (!/^# \S+ \|/.test(lines[0])) continue;
-    const [id, skill, unit, title, mins, tr] = lines[0].slice(2).split('|').map(x => x.trim());
+    const [id, skill, unit, title, mins, tr, after] = lines[0].slice(2).split('|').map(x => x.trim());
     const o = {id, skill, unit: +unit, title, mins: +mins, tracks: tr, steps: [], checks: [], links: []};
     let cur = null, code = false;
     for (const l of lines.slice(1)) {
@@ -78,7 +78,8 @@ function addLessons(src) {
       else if (cur && /^>> /.test(l)) { cur.say = l.slice(3); }
       else if (cur && l.trim()) cur.board.push(l);
     }
-    LESSONS.push(o); L[id] = o;
+    const at = after ? LESSONS.findIndex(x => x.id === after) : -1; if (after && at < 0) console.error('Lesson ' + id + ' follows ' + after + ', which does not exist');
+    at < 0 ? LESSONS.push(o) : LESSONS.splice(at + 1, 0, o); L[id] = o;
   }
 }
 function addProblems(src) {
@@ -119,7 +120,7 @@ const newer = (a, b) => { const o = {...a}; for (const k in b) if (!o[k] || (b[k
 function merge(a, b) {
   if (!b) return a; if ((b.epoch || 0) > (a.epoch || 0)) return {...blank(), ...b}; if ((b.epoch || 0) < (a.epoch || 0)) return a;
   const o = {epoch: a.epoch || 0}; for (const k of ['prefs', 'lessons', 'items', 'skills', 'mocks', 'ticks', 'best', 'code']) o[k] = newer(a[k] || {}, b[k] || {});
-  o.days = {...(a.days || {})}; for (const d in b.days || {}) { const x = o.days[d] || {}, y = b.days[d]; o.days[d] = {}; for (const f of ['q', 'ok', 'sec', 'train']) o.days[d][f] = Math.max(x[f] || 0, y[f] || 0); }
+  o.days = {...(a.days || {})}; for (const d in b.days || {}) { const x = o.days[d] || {}, y = b.days[d]; o.days[d] = {}; for (const f of ['q', 'ok', 'sec', 'train', 'cards']) o.days[d][f] = Math.max(x[f] || 0, y[f] || 0); }
   return o;
 }
 /* Pasted progress is only accepted when every part has the shape this app writes. */
