@@ -1,0 +1,11 @@
+/* Runs every reference solution through the same harness the page uses, and checks that the starters fail. */
+import {loadPyodide} from 'PYODIDE'; import fs from 'fs'; import {execFileSync} from 'child_process'; import path from 'path'; import url from 'url';
+const here = path.dirname(url.fileURLToPath(import.meta.url)), D = JSON.parse(execFileSync('node', [path.join(here, 'dump.cjs')], {maxBuffer: 1e8}));
+const src = fs.readFileSync(path.join(here, '../js/codelab.js'), 'utf8'), H = eval('`' + src.match(/const HARNESS = `([\s\S]*?)`;/)[1] + '`');
+const py = await loadPyodide(); await py.loadPackage(['numpy', 'sqlite3'], {messageCallback() {}}); py.runPython(H); const run = py.globals.get('_run'), sql = py.globals.get('_sql'); let bad = 0, n = 0;
+for (const c of D.CODE) {
+  if (c.lang === 'python') { n++; const r = JSON.parse(run(c.solution, JSON.stringify(c.tests))); if (r.error || !r.tests.every(t => t.ok)) { bad++; console.log('SOLUTION FAILS', c.id, r.error, JSON.stringify(r.tests.filter(t => !t.ok))); } const s = JSON.parse(run(c.starter, JSON.stringify(c.tests))); if (!s.error && s.tests.every(t => t.ok)) { bad++; console.log('STARTER PASSES', c.id); } }
+  if (c.lang === 'sql') { n++; const r = JSON.parse(sql(D.SQL_SETUP, c.solution, c.solution, !!c.ordered)), s = JSON.parse(sql(D.SQL_SETUP, c.starter, c.solution, !!c.ordered)); if (!r.ok || !r.rows.length || s.ok) { bad++; console.log('SQL', c.id, r, s); } else console.log(c.id, JSON.stringify(r.rows)); }
+  if (c.lang === 'cpp') { n++; const d = fs.mkdtempSync('/tmp/cpp'), f = d + '/a.cpp'; fs.writeFileSync(f, c.mode === 'predict' ? c.starter : c.solution + (c.id === 'cpp-ring' ? '\n#include <cassert>\nint main(){Rolling r(2);assert(r.add(4)==4);assert(r.add(6)==5);assert(r.add(10)==8);}' : '\n#include <cassert>\nint main(){BidBook b;assert(b.best()==-1);b.add(5,2);b.add(7,1);assert(b.best()==7);b.remove(7,1);assert(b.best()==5);}')); execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-o', d + '/a', f]); const o = execFileSync(d + '/a').toString(); if (c.mode === 'predict' && o !== c.answer) { bad++; console.log('CPP', c.id, o, c.answer); } }
+}
+console.log(n, 'code tasks checked,', bad, 'problems'); process.exit(bad ? 1 : 0);

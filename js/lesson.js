@@ -1,0 +1,81 @@
+/* Question cards, the narrated lesson player and the lesson page. */
+
+/* One question. opts: hints (default true), tutor (default true), onDone(score), kind, head. */
+function questionCard(it, opts = {}) {
+  const el = document.createElement('article'); el.className = 'q'; const hints = it.hints || []; let used = 0, tries = 0, over = false;
+  const name = 'a' + it.id.replace(/\W/g, '_') + rint(0, 1e6);
+  el.innerHTML = `${opts.head === false ? '' : `<header><h3>${esc(it.title || 'Quick check')}</h3>${it.title ? `<span class="tier t${it.tier}">${TIER[it.tier]}</span>` : ''}</header>`}
+    <div class="body">${mdo(it.q)}</div><div class="hints"></div>
+    <form autocomplete="off">${it.a.type === 'mc' ? `<fieldset><legend class="sr">Choose one</legend>${it.a.opts.map((o, i) => `<label class="opt"><input type="radio" name="${name}" value="${i}"><span>${mdi(o)}</span></label>`).join('')}</fieldset>` : `<label class="ans"><span class="sr">Your answer</span><input id="${name}" inputmode="text" placeholder="Your answer, like 3/4 or 0.75"></label>`}
+    <div class="row"><button class="btn">Check</button>${hints.length && opts.hints !== false ? '<button type="button" class="btn line hint">Hint</button>' : ''}${opts.hints !== false ? '<button type="button" class="btn line give">Show solution</button>' : ''}</div></form>
+    <div class="fb" role="status"></div>`;
+  const fb = $('.fb', el);
+  const end = score => {
+    over = true; record(it, score, opts.kind || (it.id.includes('?') ? 'check' : 'q')); $$('form button, form input', el).forEach(b => b.disabled = true); $('.row', el)?.remove();
+    fb.className = 'fb ' + (score ? 'good' : 'bad'); fb.innerHTML = `<p><strong>${score === 1 ? 'Correct.' : score ? 'Correct, with help.' : 'The answer is ' + mdi(answerText(it.a)) + '.'}</strong></p>${mdo(it.ex)}`;
+    if (AI.sample && opts.tutor !== false) { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<button type="button" class="btn line">Ask the tutor about this</button>'; r.firstChild.onclick = () => openTutor(it, score ? 'I got this right, but I\'d like to understand it more deeply.' : 'I got this wrong. Help me see where my thinking goes off track.'); fb.append(r); }
+    opts.onDone?.(score);
+  };
+  $('form', el).onsubmit = e => {
+    e.preventDefault(); if (over) return; const v = it.a.type === 'mc' ? $('input:checked', el)?.value : $('.ans input', el).value;
+    const ok = v === undefined ? null : isRight(it.a, v);
+    if (ok === null) { fb.className = 'fb'; fb.textContent = it.a.type === 'mc' ? 'Choose an answer first.' : 'Type a number, such as 0.25, 1/4 or 25%.'; return; }
+    if (ok) return end(tries || used ? 0.6 : 1); tries++;
+    if (opts.hints === false || tries >= 3 || (it.a.type === 'mc' && tries >= 2)) return end(0);
+    fb.className = 'fb bad'; fb.textContent = used < hints.length ? 'Not quite. Try again, or take a hint.' : 'Not quite. Have another go.';
+  };
+  const h = $('.hint', el); if (h) h.onclick = () => { $('.hints', el).insertAdjacentHTML('beforeend', '<div class="hintbox">' + mdo(hints[used]) + '</div>'); if (++used >= hints.length) h.remove(); };
+  const g = $('.give', el); if (g) g.onclick = () => end(0);
+  return el;
+}
+
+/* The narrated walkthrough. Claude's voice reads each step when it's available, otherwise the steps are timed to reading speed. */
+function player(les, host, onEnd) {
+  host.innerHTML = `<div class="stage"><div class="screen" aria-live="off"></div><p class="cap"></p>
+    <div class="bar"><div class="ticks">${les.steps.map((_, i) => `<button type="button" aria-label="Go to part ${i + 1}" data-i="${i}"><i></i></button>`).join('')}</div>
+    <div class="ctl"><button type="button" class="btn play">Play</button><button type="button" class="btn ghost prev">Back</button><button type="button" class="btn ghost next">Next</button>
+    <label class="spd">Speed <select id="spd"><option>0.8</option><option>1</option><option>1.2</option><option>1.5</option></select></label>
+    <label class="spd vo"><input type="checkbox" id="vo"> Voice</label></div></div></div>`;
+  const scr = $('.screen', host), cap = $('.cap', host), pb = $('.play', host); let i = 0, on = false, run = 0, timer;
+  $('#spd', host).value = String(pref('rate', 1)); $('#vo', host).checked = pref('voice', true);
+  const vo = () => { $('.vo', host).hidden = !AI.tts; }; vo(); const av = () => vo(); addEventListener('ai', av); onLeave(() => { removeEventListener('ai', av); run++; clearTimeout(timer); });
+  const secs = () => Math.max(6, les.steps[i].say.split(/\s+/).length / 2.6) / pref('rate', 1);
+  const draw = live => {
+    const st = les.steps[i], w = scr.clientWidth - 40; scr.classList.toggle('live', live); scr.style.setProperty('--d', secs() + 's');
+    scr.innerHTML = (st.vis ? '<div class="vis">' + Vis.draw(st.vis, w) + '</div>' : '') + '<div class="board">' + md(own(st.board.join('\n')), {lines: true}) + '</div>';
+    const ls = $$('.board>*', scr); ls.forEach((l, k) => l.style.setProperty('--at', (secs() * .7 * k / ls.length + .2).toFixed(2) + 's'));
+    cap.textContent = st.say; $$('.ticks button', host).forEach((b, k) => { b.className = k < i ? 'was' : k === i ? 'is' : ''; b.toggleAttribute('aria-current', k === i); }); $('.prev', host).disabled = !i; $('.next', host).textContent = i === les.steps.length - 1 ? 'Finish' : 'Next';
+  };
+  const stop = () => { on = false; run++; clearTimeout(timer); AI.hush(); pb.textContent = 'Play'; host.firstChild.classList.remove('on'); };
+  const finish = () => { stop(); onEnd?.(); };
+  const step = async () => {
+    const me = ++run; draw(true); host.firstChild.classList.add('on'); const wait = s => new Promise(r => timer = setTimeout(r, s * 1000));
+    const t0 = now(); try { await AI.say(les.steps[i].say); if (me === run) await wait(.5); } catch (e) { if (me !== run) return; await wait(Math.max(.5, secs() - (now() - t0) / 1000)); }
+    if (me !== run) return; if (i < les.steps.length - 1) { i++; step(); } else finish();
+  };
+  const go = k => { i = clamp(k, 0, les.steps.length - 1); if (on) { AI.hush(); step(); } else draw(false); };
+  pb.onclick = () => { if (on) stop(); else { on = true; pb.textContent = 'Pause'; step(); } };
+  $('.prev', host).onclick = () => go(i - 1); $('.next', host).onclick = () => i === les.steps.length - 1 ? finish() : go(i + 1);
+  $$('.ticks button', host).forEach(b => b.onclick = () => go(+b.dataset.i));
+  $('#spd', host).onchange = e => { setPref('rate', +e.target.value); if (on) go(i); }; $('#vo', host).onchange = e => { setPref('voice', e.target.checked); if (on) go(i); };
+  let lw = 0; const ro = new ResizeObserver(() => { const w = scr.clientWidth; if (Math.abs(w - lw) > 8 && !on) { lw = w; draw(false); } }); ro.observe(scr); onLeave(() => ro.disconnect()); draw(false);
+}
+
+function lessonView(id) {
+  const l = L[id], main = $('#main'), probs = PROBLEMS.filter(p => p.lesson === id), codes = CODE.filter(c => c.lesson === id), list = coreLessons().concat(LESSONS.filter(x => !inTrack(x))), nx = LESSONS[LESSONS.indexOf(l) + 1];
+  main.innerHTML = `<section class="band lesson"><p class="crumb"><a href="#path">Path</a> / ${esc(UNITS[l.unit - 1].title)}</p>
+    <h1>${esc(l.title)}</h1><p class="lead">${mdi(l.why)}</p><div id="player"></div>
+    <div class="cols"><div><h2>Worked example</h2>${mdo(l.worked)}</div><div class="trap"><h2>Where people slip</h2>${mdo(l.trap)}</div></div>
+    ${l.links.length ? `<h2>Watch or read more</h2><ul class="links">${l.links.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></li>`).join('')}</ul>` : ''}</section>
+    <section class="band alt" id="check"><h2>Check yourself</h2><p>Get all ${l.checks.length} right to finish the lesson. You can retry.</p><div class="stack3" id="checks"></div><div id="done"></div></section>
+    ${codes.length ? `<section class="band"><h2>Write the code</h2><div class="cards">${codes.map(codeTile).join('')}</div></section>` : ''}
+    ${probs.length ? `<section class="band alt"><h2>Practise</h2><p>Original interview-style problems on this topic.</p><div class="stack3" id="probs"></div></section>` : ''}`;
+  player(l, $('#player'), () => $('#check').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}));
+  const right = new Set(), box = $('#checks');
+  const fin = () => { $('#done').innerHTML = `<div class="donebar"><strong>Lesson complete.</strong> ${nx ? `<a class="btn" href="#lesson-${nx.id}">Next: ${esc(nx.title)}</a>` : '<a class="btn" href="#path">Back to the path</a>'}</div>`; };
+  const place = (c, i) => { const card = questionCard(c, {head: false, onDone: s => {
+    if (s) { right.add(i); if (right.size === l.checks.length) { if (!lessonDone(id)) { S.lessons[id] = {done: now(), t: now()}; save(); } fin(); } }
+    else { const b = document.createElement('button'); b.className = 'btn line'; b.textContent = 'Try this one again'; b.onclick = () => card.replaceWith(place(c, i)); $('.fb', card).append(b); } }}); return card; };
+  l.checks.forEach((c, i) => box.append(place(c, i))); if (lessonDone(id)) fin();
+  probs.forEach(p => $('#probs').append(questionCard(p)));
+}
