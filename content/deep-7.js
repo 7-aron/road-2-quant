@@ -218,11 +218,11 @@ f(x) &\le c\,g(x) || Choose an easy $g$ that covers $f$ when scaled by $c$
 goal: Cut the error without more samples ;; Pick the right trick for a payoff ;; Estimate Greeks by simulation
 # Six ways to be cleverer
 ::graph varred m=anti n=100 | Two hundred answers from the plain method, and two hundred from the improved one. Same effort, narrower spread. Switch between the tricks.
-::steps 1. Antithetic draws
+::steps Trick 1: Antithetic draws
 Z &\to -Z || Use both. They're equally good draws
 \Var\left(\dfrac{A + B}{2}\right) &= \dfrac{\sigma^2}{2}(1 + \rho) || Average of two
 \rho < 0 &\Rightarrow \text{better than two separate draws} || True whenever the payoff only goes up (or only down) in $Z$
-::steps 2. Control variate
+::steps Trick 2: Control variate
 Y &= X - \beta(C - E[C]) || $C$ is something similar whose true average you know
 \beta^* &= \dfrac{\Cov(X, C)}{\Var(C)} || The best-hedge ratio, again
 \Var(Y) &= (1 - \rho^2)\Var(X) || What's left over

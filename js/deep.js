@@ -34,7 +34,7 @@ function paint(src, k, before) {
 function fitMaths(e) {
   let w = 0;
   const fit = () => {
-    const ol = $('ol', e), W = ol.clientWidth; if (!W || W === w) return; w = W;
+    const ol = $(':scope > ol', e), W = ol.clientWidth; if (!W || W === w) return; w = W;
     const off = $$('li[hidden]', e); off.forEach(x => x.hidden = false); e.classList.remove('stack'); $$('.lh,.rh', e).forEach(x => x.style.fontSize = '');
     if (ol.scrollWidth > W + 1) { e.classList.add('stack'); $$('.lh,.rh', e).forEach(x => { if (x.scrollWidth > x.clientWidth + 1) x.style.fontSize = Math.max(.7, x.clientWidth / x.scrollWidth * .985) + 'em'; }); }
     off.forEach(x => x.hidden = true);
