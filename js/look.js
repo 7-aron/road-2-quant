@@ -26,6 +26,11 @@ const ICON = {
  "bag": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"1\"/><path d=\"M9 8 V4 H15 V8 M3 13 H21\"/>",
  "map": "<path d=\"M9 4 L3 6 V20 L9 18 L15 20 L21 18 V4 L15 6 Z M9 4 V18 M15 6 V20\"/>",
  "right": "<path d=\"M9 6 L15 12 L9 18\"/>",
+ "target": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>",
+ "list": "<path d=\"M9 6 H20 M9 12 H20 M9 18 H20 M4 6 H5 M4 12 H5 M4 18 H5\"/>",
+ "loop": "<path d=\"M5 12 A7 7 0 0 1 17.5 7.5 M19 12 A7 7 0 0 1 6.5 16.5 M18 3.5 V8 H13.5 M6 20.5 V16 H10.5\"/>",
+ "pen": "<path d=\"M4 20 L5 15.5 L16 4.5 L19.5 8 L8.5 19 Z\"/>",
+ "coin": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M14.5 9 C13 7.5 10.5 8 10.5 10 V15.5 M9 12.5 H13 M9 16 H15\"/>",
  "home": "<path d=\"M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z\"/>"
 };
 const art = u => ART[u - 1].replace('<svg ', '<svg class="art" aria-hidden="true" ');

@@ -1,6 +1,16 @@
 /* Question cards, the narrated lesson player and the lesson page. */
 
-/* One question. opts: hints (default true), tutor (default true), onDone(score), kind, head. */
+const WHYS = {setup: 'Didn\'t know how to start', idea: 'Didn\'t know the idea', slip: 'Slipped in the working', read: 'Misread it', time: 'Ran out of time'};
+/* Buttons that note why an answer went wrong. They feed the mistake log. */
+function whyRow(id) {
+  const d = document.createElement('div'); d.className = 'whys'; d.innerHTML = `<p>What went wrong?</p><div class="pills">${Object.entries(WHYS).map(([k, t]) => `<button type="button" class="pill" data-w="${k}" aria-pressed="${S.why[id]?.v === k}">${t}</button>`).join('')}</div>`;
+  $$('[data-w]', d).forEach(b => b.onclick = () => { put('why', id, {...S.why[id], v: b.dataset.w}); $$('[data-w]', d).forEach(x => x.setAttribute('aria-pressed', x === b)); }); return d;
+}
+/* A fresh version of a "same idea, new numbers" question. It moves your level a little and never joins the reviews. */
+function variantCard(id, onDone) {
+  const it = newVariant(id), card = questionCard(it, {log: false, onDone: s => { const k = skillOf(it), c = CEIL[it.tier] * s; if (c > skill(k)) moveSkill(k, c, .08); const d = today(); d.q++; if (s) d.ok++; save(); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Another'; b.onclick = () => { const n = variantCard(id, onDone); card.replaceWith(n); $('.ans input', n).focus({preventScroll: true}); }; $('.fb', card).append(b); onDone?.(s); }}); return card;
+}
+/* One question. opts: hints (default true), tutor (default true), log (default true: save the result), onDone(score), kind, head. */
 function questionCard(it, opts = {}) {
   const el = document.createElement('article'); el.className = 'q'; const hints = it.hints || []; let used = 0, tries = 0, over = false;
   const name = 'a' + it.id.replace(/\W/g, '_') + rint(0, 1e6);
@@ -11,9 +21,12 @@ function questionCard(it, opts = {}) {
     <div class="fb" role="status"></div>`;
   const fb = $('.fb', el);
   const end = score => {
-    over = true; record(it, score, opts.kind || (it.id.includes('?') ? 'check' : 'q')); $$('form button, form input', el).forEach(b => b.disabled = true); $('.row', el)?.remove();
+    over = true; if (opts.log !== false) record(it, score, opts.kind || (it.id.includes('?') ? 'check' : 'q')); $$('form button, form input', el).forEach(b => b.disabled = true); $('.row', el)?.remove();
     fb.className = 'fb ' + (score ? 'good' : 'bad'); fb.innerHTML = `<p><strong>${score === 1 ? 'Correct.' : score ? 'Correct, with help.' : 'The answer is ' + mdi(answerText(it.a)) + '.'}</strong></p>${mdo(it.ex)}`;
     if (AI.sample && opts.tutor !== false) { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<button type="button" class="btn line">Ask the tutor about this</button>'; r.firstChild.onclick = () => openTutor(it, score ? 'I got this right, but I\'d like to understand it more deeply.' : 'I got this wrong. Help me see where my thinking goes off track.'); fb.append(r); }
+    if (!score && opts.log !== false && opts.tutor !== false && P[it.id]) fb.append(whyRow(it.id));
+    const vs = opts.log !== false && opts.tutor !== false && !it.id.includes('?') ? variantsFor(it.lesson) : [];
+    if (vs.length) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn line'; b.textContent = 'Same topic, new numbers'; b.onclick = () => { b.remove(); el.after(variantCard(pick(vs).id)); }; (fb.querySelector('.row') || fb).append(b); }
     opts.onDone?.(score);
   };
   $('form', el).onsubmit = e => {

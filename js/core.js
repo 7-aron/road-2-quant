@@ -113,13 +113,13 @@ const answerText = a => a.type === 'mc' ? a.opts[a.v] : a.show;
    Kept in this browser at once, and in the person's private part of the page's database when that's available,
    so it follows them between devices. Every entry has a time, and merging keeps the newer one. */
 const KEY = 'road2quant.v1';
-const blank = () => ({epoch: 0, prefs: {}, lessons: {}, items: {}, skills: {}, days: {}, mocks: {}, ticks: {}, best: {}, code: {}});
+const blank = () => ({epoch: 0, prefs: {}, lessons: {}, items: {}, skills: {}, days: {}, mocks: {}, ticks: {}, best: {}, code: {}, apps: {}, stories: {}, why: {}, takes: {}});
 let S = blank();
 const now = () => Date.now();
 const newer = (a, b) => { const o = {...a}; for (const k in b) if (!o[k] || (b[k].t || 0) > (o[k].t || 0)) o[k] = b[k]; return o; };
 function merge(a, b) {
   if (!b) return a; if ((b.epoch || 0) > (a.epoch || 0)) return {...blank(), ...b}; if ((b.epoch || 0) < (a.epoch || 0)) return a;
-  const o = {epoch: a.epoch || 0}; for (const k of ['prefs', 'lessons', 'items', 'skills', 'mocks', 'ticks', 'best', 'code']) o[k] = newer(a[k] || {}, b[k] || {});
+  const o = {epoch: a.epoch || 0}; for (const k of ['prefs', 'lessons', 'items', 'skills', 'mocks', 'ticks', 'best', 'code', 'apps', 'stories', 'why', 'takes']) o[k] = newer(a[k] || {}, b[k] || {});
   o.days = {...(a.days || {})}; for (const d in b.days || {}) { const x = o.days[d] || {}, y = b.days[d]; o.days[d] = {}; for (const f of ['q', 'ok', 'sec', 'train', 'cards']) o.days[d][f] = Math.max(x[f] || 0, y[f] || 0); }
   return o;
 }
@@ -185,6 +185,10 @@ const coreLessons = (u, t) => LESSONS.filter(l => (!u || l.unit === u) && inTrac
 const need = (t = track()) => TRACKS[t].need;
 function readiness(t = track()) { const n = need(t), ks = Object.keys(n); return Math.round(100 * ks.reduce((s, k) => s + Math.min(1, skill(k) / n[k]), 0) / ks.length); }
 function streak() { let n = 0; const d = new Date(); if (!S.days[dayKey(d)]?.q) d.setDate(d.getDate() - 1); while (S.days[dayKey(d)]?.q) { n++; d.setDate(d.getDate() - 1); } return n; }
+/* Things the person writes: applications, stories, take-home drafts. Removing one leaves a dated marker, so another device doesn't bring it back. */
+const put = (store, id, o) => { S[store][id] = {...o, t: now()}; save(); };
+const drop = (store, id) => put(store, id, {gone: 1});
+const all = store => Object.entries(S[store]).filter(([, o]) => !o.gone).map(([id, o]) => ({id, ...o}));
 const mocks = kind => Object.values(S.mocks).filter(m => !kind || m.kind === kind).sort((a, b) => b.t - a.t);
 function addMock(kind, title, score, note) {   // score out of 5
   S.mocks['m' + now()] = {kind, title, score: +score.toFixed(1), note: String(note || '').slice(0, 400), t: now()};

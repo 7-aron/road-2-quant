@@ -61,11 +61,16 @@ const PROGRAMMES = [
  {f:'Jane Street',p:'First-Year Trading and Technology Program, London',who:'First-year students, STEM subjects',d:'2027-01-03',when:'21 to 25 March 2027',url:'https://www.janestreet.com/apply-fttp-ldn/',src:'Deadline from two student guides. Jane Street\'s form is live but doesn\'t show a closing date'},
  {f:'D. E. Shaw',p:'London Insight Programme',who:'Graduating in 2029, UK or EU',d:'2027-01-04',url:'https://quantvault.org/quant-early-insight-programs-2027.html',src:'Deadline from a third-party list'},
  {f:'Nomura',p:'Discover Nomura spring programme, London',who:'Early-year students, several divisions',d:'2027-01-10',url:'https://www.ibprep.co.uk/tracker/spring-weeks',src:'Deadline from a third-party tracker. Reviewed as applications arrive'},
+ {f:'Five Rings',p:'QT Connect',who:'Early-year students',d:'2027-01-18',url:'https://github.com/HugoCC06/uk-finance-internships',src:'Deadline from a student-run list checked on 18 December 2026'},
+ {f:'DRW',p:'Discover DRW',who:'Early-year students',d:'2027-01-22',url:'https://github.com/HugoCC06/uk-finance-internships',src:'Deadline from a student-run list checked on 18 December 2026'},
  {f:'Citadel',p:'Discover Citadel, London',who:'First and second years in Europe',d:'2027-01-29',url:'https://quantvault.org/quant-early-insight-programs-2027.html',src:'Deadline from a third-party list'},
+ {f:'Citadel Securities',p:'Discover Citadel Securities',who:'Early-year students',d:'2027-01-29',url:'https://github.com/HugoCC06/uk-finance-internships',src:'Deadline from a student-run list checked on 18 December 2026'},
+ {f:'Optiver',p:'FutureFocus: Quants',who:'Early-year students',d:'2027-02-01',url:'https://github.com/HugoCC06/uk-finance-internships',src:'Deadline from a student-run list checked on 18 December 2026'},
  {f:'Citadel Securities',p:'Spark, London',who:'Second years (check whether first years on three-year degrees qualify)',d:'2027-02-09',url:'https://quantvault.org/quant-early-insight-programs-2027.html',src:'Listed as 9 or 19 February depending on location'},
  {f:'Morgan Stanley',p:'Careers Across Finance, Risk and Business Services, Glasgow',who:'Early-year students interested in risk',d:'2027-03-21',when:'7 April 2027',url:'https://cogniprep.app/application-tracker/spring-week-deadlines',src:'Deadline from a third-party tracker. May close early'},
  {f:'IMC',p:'Launchpad, Amsterdam',who:'STEM, earlier than penultimate year, EU and UK',d:null,url:'https://the-trackr.com/blog/spring-week-timeline-2027-when-uk-finance-firms-open-applications/',src:'Expected to open around 16 January 2027'},
  {f:'SIG',p:'Discovery Programme',who:'Early-year students',d:null,url:'https://the-trackr.com/blog/spring-week-timeline-2027-when-uk-finance-firms-open-applications/',src:'Open since October. No closing date published'},
+ {f:'Maven Securities',p:'Trading Spring Week',who:'Early-year students',d:null,url:'https://job-boards.greenhouse.io/mavensecuritiesholdingltd',src:'Open on the same student-run list. No closing date'},
 ];
 const VIDEO_QS = [
  {k:'why',q:'Why do you want to work in quant risk?',t:'risk',look:'A real reason in the first sentence, evidence from something they did, and an understanding of what risk teams actually do.'},
@@ -88,9 +93,10 @@ const VIDEO_QS = [
  {k:'judge',q:'You find an error in a report that went to a regulator last week. What do you do?',t:'risk',look:'Tell your manager at once, size the impact, correct it formally, then fix the process.'},
 ];
 const LIVE_KINDS = [
- {id:'prob',name:'Probability and brainteasers',lessons:['counting','bayes','ev','linearity','markov','walks','distributions','clt','reasoning','events','counting2','symmetry','geomprob','orderstats','condexp','poissonproc','stopping','stationary']},
+ {id:'prob',name:'Probability and brainteasers',lessons:['counting','bayes','ev','linearity','markov','walks','distributions','clt','reasoning','events','counting2','symmetry','geomprob','orderstats','condexp','poissonproc','stopping','stationary','logic','modular','proofs','branching','mgf','reflection']},
  {id:'risk',name:'Risk and statistics',lessons:['var','backtestvar','credit','modelrisk','variance','estimation','testing','regression','timeseries','mle','covmat','arma','garch','logistic','varmethods','tails','liquidity','merton','capital']},
- {id:'opt',name:'Options and markets',lessons:['markets','options','binomial','blackscholes','greeks','betting','marketmaking','bonds','curve','forwards','swaps','portfolio','spreads','riskneutral','volsmile','gammapnl','exotics','orderbook','auctions']},
+ {id:'opt',name:'Options and markets',lessons:['markets','options','binomial','blackscholes','greeks','betting','marketmaking','bonds','curve','forwards','swaps','portfolio','spreads','riskneutral','volsmile','gammapnl','exotics','orderbook','auctions','american','ratemodels','brownian','ito']},
+ {id:'trade',name:'Trading and games',lessons:['betting','marketmaking','games','kelly2','orderbook','auctions','execution','stopping','logic']},
  {id:'code',name:'Coding in a shared pad',code:true},
 ];
 const CASES = [

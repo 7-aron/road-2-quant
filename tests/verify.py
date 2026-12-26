@@ -105,6 +105,7 @@ Ck = {
  'onlinetests?0': 42, 'onlinetests?1': 22 - 3, 'onlinetests?2': 0, 'videointerview?0': 65, 'liveproblems?0': abs((9.5 * 30) - 180),
 }
 exec(open(os.path.join(here, 'checks2.py')).read())
+exec(open(os.path.join(here, 'checks3.py')).read())
 bad = 0; seen = 0
 def chk(id, a, got):
     global bad, seen; seen += 1
