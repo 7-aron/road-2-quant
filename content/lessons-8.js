@@ -129,7 +129,7 @@ Each currency is a node. Multiply rates around a loop: more than 1 is arbitrage.
 Take $-\ln(\text{rate})$ and multiplying becomes adding.
 Free money = a loop with a **negative** total (Bellman-Ford finds it)
 >> Here's a favourite at trading firms. Going round a loop multiplies the exchange rates. Take minus the log and it becomes adding up costs. A loop that makes money is now a loop with a negative total, and there's a standard algorithm that finds those.
-worked: £1 buys $1.25, $1 buys €0.90 and €1 buys £0.90. Go round: $1.25 \times 0.90 \times 0.90 = 1.0125$. That's a gain of 1.25% before costs. If each of the three trades costs 0.5%, you keep $1.0125 \times 0.995^3 = 0.9974$, so the free money isn't there. Always mention the costs.
+worked: £1 buys 1.25 dollars, 1 dollar buys €0.90 and €1 buys £0.90. Go round: $1.25 \times 0.90 \times 0.90 = 1.0125$. That's a gain of 1.25% before costs. If each of the three trades costs 0.5%, you keep $1.0125 \times 0.995^3 = 0.9974$, so the free money isn't there. Always mention the costs.
 trap: Using breadth first when links have different costs. The route with the fewest steps may not be the cheapest one.
 ? A binary tree is completely full with 5 levels. How many nodes does it have? || = 31 || $2^5-1$.
 ? A tree has 100 nodes. How many links does it have? || = 99 || Every node except the root has one link up.

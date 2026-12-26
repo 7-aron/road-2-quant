@@ -7,6 +7,7 @@ def fail(k, why):
     global bad; bad += 1; print('FAIL', k, why)
 def show(v):
     if isinstance(v, float): return repr(round(v, 6))
+    if hasattr(v, '__dict__') and type(v).__module__ == '__main__': return type(v).__name__ + '(' + ', '.join(f'{k}={show(x)}' for k, x in vars(v).items()) + ')'
     s = repr(v); return s if len(s) < 90 else s[:87] + '...'
 def trace(src, k):
     steps, buf = [], io.StringIO(); env = {'__name__': '__main__'}
