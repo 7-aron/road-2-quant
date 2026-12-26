@@ -1,5 +1,5 @@
-/* The route through the course in the order of "A Practical Guide to Quantitative Finance Interviews" (the Green Book).
-   Chapter and section numbers match the book. The descriptions, lessons, problems and figures are this course's own.
+/* Part I, chapters 1 to 7, is the route through the course in the order of "A Practical Guide to Quantitative Finance Interviews" (the Green Book).
+   Chapter and section numbers match the book. Part II, chapters 8 to 12, is what interviews ask beyond it. The descriptions, lessons, problems and figures are this course's own.
    [section number, title, lessons, what it covers] */
 const BOOK = [
  {n: 1, t: 'General principles', d: 'How to attack a problem you\'ve never seen, out loud, with someone watching.', s: [
@@ -42,6 +42,33 @@ const BOOK = [
   ['7.1', 'Algorithms', ['algos', 'classics', 'binsearch', 'shuffle'], 'growth rates, the master theorem, searching, sorting, random shuffles, largest runs'],
   ['7.2', 'The power of two', ['bits'], 'bit tricks, coins as binary digits, testing in binary'],
   ['7.3', 'Numerical methods', ['montecarlo', 'mc2', 'findiff'], 'Monte Carlo, making it less noisy, finite differences and when they explode']]},
+ {n: 8, p: 2, t: 'Statistics and data', d: 'Turning messy data into a claim you can defend.', s: [
+  ['8.1', 'Learning from a sample', ['describe', 'bounds', 'estimation', 'bootstrap'], 'summaries, what you can promise with no model, confidence intervals, resampling'],
+  ['8.2', 'Choosing a model\'s numbers', ['mle', 'bayesian'], 'maximum likelihood, priors and posteriors'],
+  ['8.3', 'Testing claims', ['testing', 'multitest'], 'p-values, power, and what goes wrong when you test a hundred things'],
+  ['8.4', 'Regression', ['regression', 'regression2', 'regularise', 'logistic'], 'least squares, misleading slopes, ridge and lasso, yes-or-no outcomes'],
+  ['8.5', 'Data in time order', ['timeseries', 'arma', 'garch', 'coint'], 'returns, autocorrelation, changing volatility, series that move together'],
+  ['8.6', 'Machine learning', ['ml', 'trees', 'nnets', 'optimise'], 'honest testing, trees and boosting, neural networks, finding a minimum']]},
+ {n: 9, p: 2, t: 'Risk', d: 'What a risk team measures, how each number is built, and how each one fails.', s: [
+  ['9.1', 'Market risk', ['varmethods', 'tails', 'backtestvar'], 'three ways to a VaR, extreme losses, checking the model against what happened'],
+  ['9.2', 'Credit risk', ['credit', 'merton', 'cva', 'ifrs9'], 'PD, LGD and EAD, default as an option, counterparties, expected losses'],
+  ['9.3', 'The bank as a whole', ['liquidity', 'capital', 'oprisk', 'crises'], 'running out of cash, holding enough capital, mistakes and fraud, six disasters'],
+  ['9.4', 'Models under challenge', ['modelrisk', 'validate'], 'how a model goes wrong and how you prove it']]},
+ {n: 10, p: 2, t: 'Markets and trading', d: 'Where prices come from, and how people make and lose money on them.', s: [
+  ['10.1', 'Fast numbers', ['numbers', 'decimals'], 'mental arithmetic that holds up under a clock'],
+  ['10.2', 'Markets and money over time', ['markets', 'tvm', 'curve', 'swaps', 'capm'], 'who trades, discounting, the yield curve, swaps, beta and alpha'],
+  ['10.3', 'Edge and size', ['betting', 'kelly2', 'perf', 'games', 'auctions'], 'Kelly, drawdowns, luck against skill, game theory'],
+  ['10.4', 'The trading floor', ['marketmaking', 'orderbook', 'execution', 'pairs', 'signals', 'portfolio2'], 'quoting, order books, trading size, relative value, honest signal tests']]},
+ {n: 11, p: 2, t: 'Programming', d: 'Python from the first line, SQL from the first table, and the C++ and systems a developer needs.', s: [
+  ['11.1', 'Python from zero', ['python1', 'python2', 'python3', 'python4', 'tools'], 'variables to classes, tests, Git'],
+  ['11.2', 'Working with data', ['pandas', 'cleaning', 'pandas2', 'plots', 'numerics'], 'NumPy, pandas, bad data, honest charts, rounding error'],
+  ['11.3', 'SQL', ['sql', 'sql2', 'sql3'], 'selecting, grouping, joining, window functions'],
+  ['11.4', 'Data structures', ['hashing', 'recursion', 'graphs', 'heaps'], 'dictionaries, windows, backtracking, shortest paths, queues'],
+  ['11.5', 'C++ and systems', ['cpp', 'cpp2', 'cpp3', 'concurrency', 'sysdesign'], 'memory, ownership, speed, threads, a trading system']]},
+ {n: 12, p: 2, t: 'Getting the job', d: 'From an empty CV to an offer, stage by stage.', s: [
+  ['12.1', 'Before you apply', ['firms', 'applying', 'cvdeep', 'network', 'commercial'], 'roles, timing, evidence, people, the news'],
+  ['12.2', 'The tests and interviews', ['onlinetests', 'videointerview', 'risktech', 'codinground'], 'timed tests, video answers, technical rounds'],
+  ['12.3', 'The last stages', ['takehome', 'centres', 'offers'], 'take-homes, assessment centres, offers and the internship']]},
 ];
 const BOOKPOS = {}, BOOKLIST = [];
 for (const c of BOOK) for (const s of c.s) s[2].forEach((id, i) => { BOOKPOS[id] = {ch: c, sec: s, no: `${s[0]}.${i + 1}`}; BOOKLIST.push(id); if (!L[id]) console.error('The book route names ' + id + ', which is not a lesson'); });

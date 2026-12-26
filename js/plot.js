@@ -16,7 +16,7 @@ const Plot = (() => {
   const lab = (x, d) => f1(x, d).replace('-', '−');
   function ticks(lo, hi, n) { const r = (hi - lo) / Math.max(1, n), p = 10 ** Math.floor(Math.log10(r)), m = r / p, s = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, o = []; for (let x = Math.ceil(lo / s - 1e-9) * s; x <= hi + s * 1e-9; x += s) o.push(+x.toPrecision(10)); return o; }
   class B {
-    constructor(w, h, v) { Object.assign(this, {w, h, v, o: [], series: [], handles: []}); const L = v.raw ? 0 : v.ylab === false ? 12 : 46, R = v.raw ? 0 : 14, T = v.raw ? 0 : 16, Bt = v.raw ? 0 : v.xl ? 42 : 28; this.box = [L, T, w - R, h - Bt]; }
+    constructor(w, h, v) { Object.assign(this, {w, h, v, o: [], series: [], handles: []}); const L = v.raw ? 0 : v.ylab === false ? 12 : 46, R = v.raw ? 0 : 14, T = v.raw ? 0 : v.yl ? 26 : 16, Bt = v.raw ? 0 : v.xl ? 42 : 28; this.box = [L, T, w - R, h - Bt]; }
     X(x) { if (this.v.raw) return x; const [a, b] = this.v.x, [l, , r] = this.box; return l + (x - a) / (b - a) * (r - l); }
     Y(y) { if (this.v.raw) return y; const [a, b] = this.v.y, [, t, , d] = this.box; return d - (y - a) / (b - a) * (d - t); }
     iX(p) { const [a, b] = this.v.x, [l, , r] = this.box; return a + (p - l) / (r - l) * (b - a); }
@@ -26,7 +26,7 @@ const Plot = (() => {
       const {v, box: [l, t, r, d]} = this, tx = v.xt || ticks(v.x[0], v.x[1], this.w < 460 ? 5 : 8), ty = v.yt || ticks(v.y[0], v.y[1], 5), fx = v.fx || (x => lab(x, 4)), fy = v.fy || (x => lab(x, 4));
       let s = ty.map(y => `<path class="g-grid" d="M${l} ${this.Y(y).toFixed(1)}H${r}"/>` + (v.ylab === false ? '' : `<text class="g-t" x="${l - 7}" y="${(this.Y(y) + 4).toFixed(1)}" text-anchor="end">${esc(fy(y))}</text>`)).join('');
       s += tx.map(x => `<text class="g-t" x="${this.X(x).toFixed(1)}" y="${d + 17}" text-anchor="middle">${esc(fx(x))}</text>`).join('');
-      const y0 = clamp(0, v.y[0], v.y[1]); s += `<path class="g-axis" d="M${l} ${this.Y(y0).toFixed(1)}H${r}"/>`; if (v.x[0] < 0 && v.x[1] > 0) s += `<path class="g-axis" d="M${this.X(0).toFixed(1)} ${t}V${d}"/>`;
+      const y0 = clamp(0, v.y[0], v.y[1]); s += `<path class="g-axis" d="M${l} ${this.Y(y0).toFixed(1)}H${r}"/>`; if (v.x[0] < 0 && v.x[1] > 0 && !v.cat) s += `<path class="g-axis" d="M${this.X(0).toFixed(1)} ${t}V${d}"/>`;
       if (v.xl) s += `<text class="g-l" x="${(l + r) / 2}" y="${this.h - 5}" text-anchor="middle">${esc(v.xl)}</text>`; if (v.yl) s += `<text class="g-l" x="${v.ylab === false ? l : 4}" y="11">${esc(v.yl)}</text>`;
       return this.raw(s);
     }

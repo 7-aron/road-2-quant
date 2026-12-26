@@ -77,7 +77,7 @@ function player(les, host, onEnd, onPart) {
 
 /* The lesson after this one: the next in the book's order while that's the chosen route, otherwise the next on the job path. */
 function nextLesson(l) {
-  if (byBook() && BOOKPOS[l.id]) { const n = BOOKLIST.slice(BOOKLIST.indexOf(l.id) + 1).find(x => !lessonDone(x)); if (n) return L[n]; }
+  if (byBook() && BOOKPOS[l.id]) { const n = BOOKLIST.slice(BOOKLIST.indexOf(l.id) + 1).find(x => !lessonDone(x) && (BOOKPOS[x].ch.p !== 2 || inTrack(L[x]))); if (n) return L[n]; }
   return LESSONS.slice(LESSONS.indexOf(l) + 1).find(x => inTrack(x)) || (inTrack(l) ? null : coreLessons().find(x => !lessonDone(x.id)));
 }
 function lessonView(id) {

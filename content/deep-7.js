@@ -219,7 +219,7 @@ goal: Cut the error without more samples ;; Pick the right trick for a payoff ;;
 # Six ways to be cleverer
 ::graph varred m=anti n=100 | Two hundred answers from the plain method, and two hundred from the improved one. Same effort, narrower spread. Switch between the tricks.
 ::steps 1. Antithetic draws
-\text{use } Z \text{ and } -Z &\ \text{as a pair} || Both are equally good draws
+Z &\to -Z || Use both. They're equally good draws
 \Var\left(\dfrac{A + B}{2}\right) &= \dfrac{\sigma^2}{2}(1 + \rho) || Average of two
 \rho < 0 &\Rightarrow \text{better than two separate draws} || True whenever the payoff only goes up (or only down) in $Z$
 ::steps 2. Control variate

@@ -1,7 +1,7 @@
 /* Draws every graph at many settings and reports errors, missing numbers and labels that leave the picture. */
 const fs = require('fs'), vm = require('vm'), path = require('path'), root = path.join(__dirname, '..');
 const ctx = {document: {querySelector: () => null, querySelectorAll: () => []}, localStorage: {getItem: () => null, setItem() {}}, window: {}, console, setTimeout, clearTimeout, dispatchEvent() {}}; vm.createContext(ctx);
-const files = ['js/core.js', 'js/visuals.js', 'js/plot.js', 'js/graphs-1.js', 'js/graphs-2.js', 'js/graphs-3.js'];
+const files = ['js/core.js', 'js/visuals.js', 'js/plot.js', 'js/graphs-1.js', 'js/graphs-2.js', 'js/graphs-3.js', 'js/graphs-4.js', 'js/graphs-5.js'];
 vm.runInContext(files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n') + `;globalThis.R=(${() => {
   const bad = [], alts = {product: [''], slopes: ['cube', 'lnx', 'sq'], tangent: ['sq', 'exp', 'sin', 'ln', 'cube'], riemann: ['sq', 'inv', 'exp'], surface: ['bowl', 'saddle', 'bell'], taylor: ['exp', 'sin', 'cos', 'ln', 'sqrt'], newton: ['sq', 'bad'], square: ['meet', 'sum', 'tri', 'prod']}; let n = 0;
   for (const name in GR) for (const f of alts[name] || (name === 'ode' ? ['decay', 'logistic', 'revert', 'linear', 'bell'] : name === 'dist' ? ['binom', 'geom', 'nbinom', 'pois', 'unif', 'normal', 'expo', 'gamma', 'beta'] : name === 'chain' ? ['weather', 'ruin', 'hh', 'ht', 'credit'] : name === 'payoff' ? ['+C100', '+C90,-C110', '+C100,+P100', '-C100,+S100', '+D100', '+C90,-2C100,+C110'] : [''])) {
