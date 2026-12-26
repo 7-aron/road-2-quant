@@ -12,8 +12,10 @@ const daysUntil = k => { const [y, m, d] = k.split('-').map(Number), n = new Dat
 const fmt = (x, dp = 2) => Number.isInteger(x) ? x.toLocaleString('en-GB') : x.toLocaleString('en-GB', {maximumFractionDigits: dp});
 
 /* ---------- text: a small safe Markdown with KaTeX. Everything is escaped before it becomes HTML. ---------- */
+/* \ca, \cb and \cc colour a term to match the same thing in a figure. Only those three classes are trusted. */
+const TEXMAC = {'\\ca': '\\htmlClass{ka}{#1}', '\\cb': '\\htmlClass{kb}{#1}', '\\cc': '\\htmlClass{kc}{#1}', '\\Var': '\\operatorname{Var}', '\\Cov': '\\operatorname{Cov}', '\\Corr': '\\operatorname{Corr}', '\\dd': '\\,\\mathrm{d}', '\\e': '\\mathrm{e}'};
 function tex(src, block) {
-  if (window.katex) try { return katex.renderToString(src, {displayMode: block, throwOnError: false, strict: false}); } catch (e) {}
+  if (window.katex) try { return katex.renderToString(src, {displayMode: block, throwOnError: false, strict: false, macros: {...TEXMAC}, trust: c => c.command === '\\htmlClass' && /^k[abc]$/.test(c.class)}); } catch (e) {}
   return '<code>' + esc(src) + '</code>';
 }
 /* Course content writes code as ~x~ and ~~~ so it can live in template strings. Text from Claude uses backticks. */
@@ -25,7 +27,7 @@ function md(text, {lines = false} = {}) {
   s = s.replace(/`([^`\n]+)`/g, (_, c) => hold('<code>' + esc(c) + '</code>'));
   s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => hold('<div class="tex">' + tex(a || b, true) + '</div>'));
   s = s.replace(/\$([^$\n]+?)\$|\\\((.+?)\\\)/g, (_, a, b) => hold(tex(a || b, false)));
-  s = esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*([^*\n]+)\*/g, '$1<em>$2</em>').replace(/\{([abc]):([^{}]+)\}/g, '<span class="w$1">$2</span>');
   const out = []; let list = null;
   for (const raw of s.split('\n')) {
     const l = raw.trim(), m = l.match(/^(?:([-•*])|(\d+)[.)])\s+(.*)$/);

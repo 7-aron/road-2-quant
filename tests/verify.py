@@ -106,6 +106,7 @@ Ck = {
 }
 exec(open(os.path.join(here, 'checks2.py')).read())
 exec(open(os.path.join(here, 'checks3.py')).read())
+exec(open(os.path.join(here, 'checks4.py')).read())
 bad = 0; seen = 0
 def chk(id, a, got):
     global bad, seen; seen += 1
