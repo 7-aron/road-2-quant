@@ -48,12 +48,12 @@ Don't delete an outlier because it's ugly. Ask what it is. A typing error goes. 
 goal: Say something true without knowing the distribution ;; Prove Markov and Chebyshev in two lines each ;; Get the direction of Jensen right every time
 need: Expected value || $E[X]$ is the long-run average of $X$.
 # Markov: only the mean, and nothing negative
-::ex Rich people || Average pay is £30k and nobody earns less than nothing. How many people can earn £150k or more?
+::ex Rich people || Average pay is £30k and nobody earns less than nothing. How many people can earn £120k or more?
 ::steps Markov's inequality
 E[X] &\ge E[X \cdot 1_{X \ge a}] || Throwing away the part below $a$ can only lower it, as $X \ge 0$
 E[X \cdot 1_{X\ge a}] &\ge a\,P(X \ge a) || In the part you kept, $X$ is at least $a$
 P(X \ge a) &\le \dfrac{E[X]}{a} || Divide by $a$
-P(X \ge 150) &\le \dfrac{30}{150} = 20\% || Any more and they alone would push the mean over £30k
+P(X \ge 120) &\le \dfrac{30}{120} = 25\% || Any more and they alone would push the mean over £30k
 
 # Chebyshev: add the variance
 Apply Markov to the squared distance from the mean, which is never negative.

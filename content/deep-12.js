@@ -239,9 +239,9 @@ Pay fixed and receive floating is the same as **owning a floating-rate bond and 
 \text{fixed bond} &= s\,(DF_1 + \dots + DF_n) + DF_n || Coupons, plus the face value back
 1 &= sA + DF_n || Equal today, with $A$ for the annuity
 s &= \dfrac{1 - DF_n}{A} || The same as a par bond's coupon
-::ex Three years || $DF$ = 0.96, 0.92, 0.88. The fair rate?
-$A = 2.76$, so $s = 0.12/2.76 = $ **4.35%**.
-%% near(.12/2.76,.04348,1e-5)
+::ex Three years || $DF$ = 0.97, 0.94, 0.90. The fair rate?
+$A = 2.81$, so $s = 0.10/2.81 = $ **3.56%**.
+%% near(.10/2.81,.03559,1e-5)
 
 # Later, rates have moved
 ::graph swapv w=pay k=0.04 r=0.05 n=5 | Paying fixed gains when rates rise. Switch to "receive fixed" and the line flips.
@@ -284,7 +284,7 @@ Since the end of LIBOR, sterling swaps use **SONIA**, an average of overnight ra
 ::trap
 "Notional £100m, so I could lose £100m." No, only the interest difference is at stake. But over 30 years and a big move, that's still tens of millions.
 ::fill Your turn
-? $DF$s are 0.95 and 0.90. The 2-year swap rate, in percent to 1 decimal? = 5.4 ~0.06 || $0.10/1.85$.
+? $DF$s are 0.98 and 0.95. The 2-year swap rate, in percent to 1 decimal? = 2.6 ~0.06 || $0.05/1.93$.
 ? Annuity 7, notional £50m. DV01 in pounds? = 35000 || $7 \times 50{,}000{,}000 \times 0.0001$.
 ? You receive fixed 5% and the market is now 4%. Annuity 3, £10m. Your gain in £ thousands? = 300 || $0.01 \times 3 \times 10{,}000{,}000$.
 
@@ -623,9 +623,9 @@ for trade in ["buy", "buy", "sell", "buy", "buy"]:
     p = up if trade == "buy" else down
 ~~~
 # A round of the game
-::ex The sum of three dice || You're asked for a market. One die is then shown: a 6. Walk through it.
-**Before:** fair $3 \times 3.5 = 10.5$, standard deviation $\sqrt{3 \times \frac{35}{12}} \approx 3$. Quote "9.5 at 11.5". They buy at 11.5, so you're short 1 and nudge up: "10 at 12". **The 6 appears:** fair is $6 + 7 = 13$. Quote "12 at 14". You're short from 11.5, so you'd like to buy: lean to "12.5 at 14.5".
-%% near((3*35/12)**.5,2.958,.001)
+::ex Heads in twenty flips || You're asked for a market on the number of heads in 20 flips. The first five are then shown: all heads. Walk through it.
+**Before:** fair 10, standard deviation $\sqrt{20 \times \frac14} \approx 2.2$. Quote "9.5 at 10.5". They buy at 10.5, so you're short 1 and nudge up: "9.75 at 10.75". **Five heads appear:** fair is $5 + 7.5 = 12.5$. Fifteen flips are left, so you're a little surer. Quote "12 at 13". You're short from 10.5 and would like to buy: lean to "12.25 at 13.25".
+%% near(5**.5,2.236,.001)
 
 ::table
 They do | You do | Say
@@ -924,7 +924,7 @@ add a turnover penalty to the optimiser | it weighs the gain against the cost
 You trade 1% of the portfolio, so the cost is $0.1\% \times 1\% = 0.001\%$. Worth it, twenty times over. But if the signal fades in a day, you pay again tomorrow.
 %% near(.02/.001,20)
 
-? Equal risk between volatilities 15% and 5%. Money share of the first, in percent? || = 25 || $5/(15+5)$.
+? Equal risk between volatilities 24% and 6%. Money share of the first, in percent? || = 20 || $6/(24+6)$.
 ::trap
 Reporting in-sample portfolio risk. The optimiser picked the weights that looked calmest in that very data, so its own estimate is always too low.
 ::fill Your turn

@@ -286,7 +286,7 @@ P(\tau > t) &= e^{-\lambda t} || Survival
 ::trap
 Merton's PD is risk-neutral when you use $r$. For a real-world PD use the firm's expected growth instead.
 ::fill Your turn
-? Assets at the end are 70 and debt is 100. What do the lenders get? = 70 || The whole firm.
+? Assets at the end are 45 and debt is 60. What do the lenders get? = 45 || The whole firm.
 ? Assets end at 130, debt 100. The shareholders get? = 30 || $130 - 100$.
 ? $\lambda = 0.1$. Chance of surviving 5 years, to 3 decimals? = 0.607 ~0.001 || $e^{-0.5}$.
 
